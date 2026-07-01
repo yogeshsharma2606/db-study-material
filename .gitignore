@@ -1,0 +1,14 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Docker volumes (data dirs if ever bind-mounted)
+pgdata/
+mongodata/
+
+# Logs / temp
+*.log
+tmp/

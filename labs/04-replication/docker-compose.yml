@@ -1,0 +1,51 @@
+services:
+  primary:
+    image: postgres:16
+    container_name: db-study-primary
+    environment:
+      POSTGRES_USER: study
+      POSTGRES_PASSWORD: study
+      POSTGRES_DB: studydb
+      # Allow the replica to connect for streaming replication
+      POSTGRES_HOST_AUTH_METHOD: "scram-sha-256"
+    command: >
+      postgres
+      -c wal_level=replica
+      -c max_wal_senders=10
+      -c max_replication_slots=10
+      -c hot_standby=on
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./init-primary.sh:/docker-entrypoint-initdb.d/init-primary.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U study -d studydb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  replica:
+    image: postgres:16
+    container_name: db-study-replica
+    environment:
+      PGUSER: replicator
+      PGPASSWORD: replicate
+    depends_on:
+      primary:
+        condition: service_healthy
+    ports:
+      - "5434:5432"
+    # Clone the primary via pg_basebackup, then start as a hot standby
+    entrypoint:
+      - bash
+      - -c
+      - |
+        set -e
+        if [ ! -s "/var/lib/postgresql/data/PG_VERSION" ]; then
+          echo "Cloning primary via pg_basebackup..."
+          until pg_basebackup -h primary -p 5432 -U replicator -D /var/lib/postgresql/data -Fp -Xs -P -R; do
+            echo "waiting for primary..."; sleep 2
+          done
+          chmod 0700 /var/lib/postgresql/data
+        fi
+        exec docker-entrypoint.sh postgres
