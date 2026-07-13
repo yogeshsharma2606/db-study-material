@@ -30,8 +30,10 @@ Orthogonal to the model is the **workload type**:
 flowchart TD
     db["Databases"] --> rel["Relational / SQL"]
     db --> nosql["Non-relational / NoSQL"]
-    rel --> oltp["OLTP: Postgres, MySQL"]
+
+    rel --> oltp["OLTP: PostgreSQL, MySQL"]
     rel --> olap["OLAP: Snowflake, BigQuery, ClickHouse"]
+
     nosql --> doc["Document: MongoDB"]
     nosql --> kv["Key-Value: Redis, DynamoDB"]
     nosql --> wc["Wide-Column: Cassandra"]
