@@ -37,7 +37,7 @@ flowchart TD
     nosql --> doc["Document: MongoDB"]
     nosql --> kv["Key-Value: Redis, DynamoDB"]
     nosql --> wc["Wide-Column: Cassandra"]
-    nosql --> graph["Graph: Neo4j"]
+    nosql --> graphdb["Graph: Neo4j"]
 ```
 
 ### Why the model dictates performance
